@@ -1,37 +1,39 @@
 # Adapted from https://github.com/sysadminsmedia/homebox/blob/main/Dockerfile.rootless
 
-FROM library/node:26.4.0-alpine3.24@sha256:725aeba2364a9b16beae49e180d83bd597dbd0b15c47f1f28875c290bfd255b9 AS clone
+FROM library/node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS clone
 
 WORKDIR /app
 
-# renovate: datasource=github-tags depName=homebox packageName=sysadminsmedia/homebox versioning=semver
-ENV VERSION="v0.26.2"
+# renovate: datasource=github-tags depName=homebox packageName=sysadminsmedia/homebox versioning=semver digest=commit
+ENV VERSION="v0.27.1"
+ENV COMMIT="1fd28822634a3d5935c002d569559ef46530d4a0"
 
-RUN apk update && \
-  apk upgrade && \
-  apk add --no-cache git && \
-  git clone https://github.com/sysadminsmedia/homebox.git && \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  git ca-certificates && \
+  git clone --depth 1 --branch "$VERSION" https://github.com/sysadminsmedia/homebox.git && \
   cd homebox && \
-  git checkout "$VERSION" && \
+  test "$(git rev-parse HEAD)" = "$COMMIT" && \
   echo "$VERSION" > /VERSION && \
   git rev-parse --short HEAD > /COMMIT
 
-FROM library/node:26.4.0-alpine3.24@sha256:725aeba2364a9b16beae49e180d83bd597dbd0b15c47f1f28875c290bfd255b9 AS frontend-builder
+FROM library/node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS frontend-builder
 
 WORKDIR /app
 
+# renovate: datasource=npm depName=pnpm packageName=pnpm
+ENV PNPM_VERSION="12.26.0"
+
 COPY --from=clone /app/homebox ./homebox
 
-RUN apk update && \
-  apk upgrade && \
-  # somehow build fails without git
-  apk add --no-cache git && \
-  npm install -g pnpm && \
+# somehow build fails without git
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  git ca-certificates && \
+  npm install -g "pnpm@$PNPM_VERSION" && \
   cd homebox/frontend && \
   pnpm install --frozen-lockfile && \
   pnpm build
 
-FROM library/golang:1.26.5-alpine3.24@sha256:0178a641fbb4858c5f1b48e34bdaabe0350a330a1b1149aabd498d0699ff5fb2 AS builder
+FROM library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
 
 WORKDIR /go/src/app
 
@@ -41,10 +43,6 @@ ARG TARGETARCH
 COPY --from=clone /COMMIT /COMMIT
 COPY --from=clone /VERSION /VERSION
 
-RUN VERSION=$(cat /VERSION)
-RUN COMMIT=$(cat /COMMIT)
-RUN BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-
 COPY --from=clone /app/homebox ./homebox
 RUN cd homebox/backend && go mod download
 
@@ -53,11 +51,15 @@ RUN apk update && \
   apk add --no-cache git build-base gcc g++ && \
   if [ "$TARGETARCH" != "arm" ]; then apk --no-cache add libwebp libavif libheif libjxl; fi
 
-COPY --from=frontend-builder /app/homebox/frontend/.output/public ./app/homebox/backend/api/static/public
+COPY --from=frontend-builder /app/homebox/frontend/.output/public ./homebox/backend/app/api/static/public
 
 RUN --mount=type=cache,target=/root/.cache/go-build \
-  cd homebox/backend && \
-  if [ "$TARGETARCH" = "arm" ] || [ "$TARGETARCH" = "riscv64" ];  \
+  set -eu; \
+  VERSION="$(cat /VERSION)"; \
+  COMMIT="$(cat /COMMIT)"; \
+  BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
+  cd homebox/backend; \
+  if [ "$TARGETARCH" = "arm" ] || [ "$TARGETARCH" = "riscv64" ]; \
   then echo "nodynamic" $TARGETOS $TARGETARCH; CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
   -ldflags "-s -w -X main.commit=$COMMIT -X main.buildTime=$BUILD_TIME -X main.version=$VERSION" \
   -tags nodynamic -o /go/bin/api -v ./app/api/*.go; \
@@ -69,7 +71,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 RUN mkdir /data
 
-FROM library/alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b
+FROM library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 ENV HBOX_MODE=production
 ENV HBOX_STORAGE_CONN_STRING=file:///?no_tmp_dir=true
 ENV HBOX_STORAGE_PREFIX_PATH=data

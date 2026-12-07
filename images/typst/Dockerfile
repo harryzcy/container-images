@@ -1,18 +1,20 @@
-FROM library/rust:1.97.0-alpine3.24@sha256:ec9c91e77119ce498cd1e87d96d77e0f75b2cee21655a29bc2bf75a51a2b20a4 AS builder
+FROM library/rust:1.100.1-alpine3.24@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS builder
 
-# renovate: datasource=github-tags depName=typst packageName=typst/typst versioning=semver
-ENV VERSION="v0.15.0"
+# renovate: datasource=github-tags depName=typst packageName=typst/typst versioning=semver digest=commit
+ENV VERSION="v0.15.1"
+ENV COMMIT="9dfd3a08500b7896045f907433cf7b4b02434fad"
 
 RUN apk add --no-cache git \
-  && git clone --depth 1 --branch "${VERSION}" https://github.com/typst/typst.git
+  && git clone --depth 1 --branch "${VERSION}" https://github.com/typst/typst.git \
+  && test "$(git -C typst rev-parse HEAD)" = "${COMMIT}"
 
 WORKDIR /typst
 
 RUN apk add --no-cache musl-dev openssl-dev openssl-libs-static clang lld \
-  && cargo build --release \
+  && cargo build --release --locked \
   && echo "$VERSION" > /VERSION
 
-FROM library/alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b
+FROM library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 #checkov:skip=CKV_DOCKER_2: no HEALTHCHECK
 

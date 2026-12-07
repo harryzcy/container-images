@@ -1,18 +1,30 @@
-FROM debian:13.5@sha256:d07d1b51c39f51188e60be9b64e6bf769fa94e187f092bc32b91305cfa34ba5a AS builder
+FROM debian:13.8@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 AS builder
+
+ARG TARGETARCH
+
+# Upstream publishes no Linux aarch64 asset, so amd64 is the only supported target.
+RUN if [ "$TARGETARCH" != "amd64" ]; then \
+  echo "Unsupported architecture: $TARGETARCH" >&2; \
+  exit 1; \
+  fi
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
   curl tar ca-certificates
 
-# renovate: datasource=github-tags depName=resvg packageName=linebender/resvg versioning=semver
-ENV VERSION="v0.47.0"
+# No upstream checksum file, so pin the asset digest; Renovate keeps it in sync.
+# renovate: datasource=github-release-attachments depName=resvg packageName=linebender/resvg versioning=semver digest=sha256
+ENV VERSION="v0.50.0"
+ENV SHA256="5d1c9ffd43c82fb802d92cef8100055c612cd3e248d5a787c20079293a456e21"
 
 RUN echo "$VERSION" > /VERSION
 
-RUN curl -L "https://github.com/linebender/resvg/releases/download/$VERSION/resvg-linux-x86_64.tar.gz" -o /tmp/resvg.tar.gz \
+RUN curl --fail --show-error --location --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors \
+  "https://github.com/linebender/resvg/releases/download/$VERSION/resvg-linux-x86_64.tar.gz" -o /tmp/resvg.tar.gz \
+  && echo "$SHA256  /tmp/resvg.tar.gz" | sha256sum -c - \
   && tar -xzf /tmp/resvg.tar.gz -C /bin/ \
   && rm /tmp/resvg.tar.gz
 
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:aded2458d026e046cb68199db0e5793e1028ffa143f7258f3c4278253e20add7
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea
 
 #checkov:skip=CKV_DOCKER_2: no HEALTHCHECK
 

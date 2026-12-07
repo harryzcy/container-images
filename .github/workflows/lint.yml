@@ -17,12 +17,12 @@ permissions:
 jobs:
   super-linter:
     name: All
-    uses: harryzcy/github-actions/.github/workflows/linter.yml@e9d510eb63674d7e3560deaf75bae50c63b2b30c # main
+    uses: harryzcy/github-actions/.github/workflows/linter.yml@aa7f60a1647db8f977996695e58c0140fef66e53 # main
 
   spelling:
     name: Spelling
-    uses: harryzcy/github-actions/.github/workflows/spelling.yml@e9d510eb63674d7e3560deaf75bae50c63b2b30c # main
+    uses: harryzcy/github-actions/.github/workflows/spelling.yml@aa7f60a1647db8f977996695e58c0140fef66e53 # main
 
   renovate:
     name: Renovate
-    uses: harryzcy/github-actions/.github/workflows/renovate.yml@e9d510eb63674d7e3560deaf75bae50c63b2b30c # main
+    uses: harryzcy/github-actions/.github/workflows/renovate.yml@aa7f60a1647db8f977996695e58c0140fef66e53 # main

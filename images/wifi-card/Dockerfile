@@ -1,7 +1,12 @@
-FROM library/node:26.4.0-trixie@sha256:b46a10d964ad15136ebdf9012142131481caa0697d7a4d4eafe4bbabd818f876 AS builder
+FROM library/node:26.14.0-trixie@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a AS builder
 
-# renovate: datasource=git-refs depName=wifi-card packageName=https://github.com/bndw/wifi-card
-ENV VERSION="2ab81537fc2b4796395295c0765b6552cbe2e298"
+# renovate: datasource=git-refs depName=wifi-card packageName=https://github.com/bndw/wifi-card ref=master
+ENV VERSION="44a1b9aecdea5bf35c2ac23434121432ae5eee56"
+
+# node:26 ships no corepack. Upstream pins packageManager with a sha512, which
+# corepack verifies, so the yarn version needs no separate pin here.
+# renovate: datasource=npm depName=corepack packageName=corepack
+ENV COREPACK_VERSION="0.36.0"
 
 RUN apt-get update && apt-get install -y --no-install-recommends git
 RUN git clone --depth 1 https://github.com/bndw/wifi-card.git
@@ -10,17 +15,18 @@ WORKDIR /wifi-card
 RUN git fetch --depth 1 origin "${VERSION}" && \
   git checkout "${VERSION}" && \
   git rev-parse --short HEAD > /VERSION && \
-  npm install -g corepack && \
-  yarn set version stable && \
-  yarn && yarn build
+  npm install -g "corepack@${COREPACK_VERSION}" && \
+  corepack enable && \
+  yarn install --immutable && \
+  yarn build
 
-FROM busybox:1.38.0@sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d AS health
+FROM busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4 AS health
 
-FROM ghcr.io/nginx/nginx-unprivileged:1.30@sha256:92506f062b900b9e410713ed40860e4c87e179bc5639825412c20f2dcb8bcc2f
+FROM ghcr.io/nginx/nginx-unprivileged:1.31@sha256:f30fa1c708f5fda1e0b0c273494ba5d9112deb63b9986c100eb2eb5f9a44cfdc
 
 USER nginx
 
-COPY --from=builder --chown=nginx:nginx /wifi-card/build /usr/share/nginx/html
+COPY --from=builder --chown=nginx:nginx /wifi-card/dist /usr/share/nginx/html
 COPY --from=builder --chown=nginx:nginx /VERSION /VERSION
 COPY --from=health --chown=nginx:nginx /bin/wget /bin/
 

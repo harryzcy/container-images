@@ -7,9 +7,6 @@
       "name": "homebox"
     },
     {
-      "name": "inngest"
-    },
-    {
       "name": "pypiserver"
     },
     {
@@ -18,6 +15,9 @@
     },
     {
       "name": "sally"
+    },
+    {
+      "name": "temporal"
     },
     {
       "name": "typst"
