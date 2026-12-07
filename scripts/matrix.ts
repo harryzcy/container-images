@@ -1,4 +1,3 @@
-// const fs = require("fs");
 import fs from "node:fs";
 import path from "node:path";
 
