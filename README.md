@@ -6,6 +6,7 @@
 | ----- | ---- |
 | excalidraw | [images/excalidraw/README.md](./images/excalidraw/README.md) |
 | homebox | [images/homebox/README.md](./images/homebox/README.md) |
+| kustomize | [images/kustomize/README.md](./images/kustomize/README.md) |
 | pypiserver | [images/pypiserver/README.md](./images/pypiserver/README.md) |
 | resvg | [images/resvg/README.md](./images/resvg/README.md) |
 | sally | [images/sally/README.md](./images/sally/README.md) |
