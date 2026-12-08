@@ -6,7 +6,7 @@ ENV VERSION="44a1b9aecdea5bf35c2ac23434121432ae5eee56"
 # node:26 ships no corepack. Upstream pins packageManager with a sha512, which
 # corepack verifies, so the yarn version needs no separate pin here.
 # renovate: datasource=npm depName=corepack packageName=corepack
-ENV COREPACK_VERSION="0.36.0"
+ENV COREPACK_VERSION="0.37.0"
 
 RUN apt-get update && apt-get install -y --no-install-recommends git
 RUN git clone --depth 1 https://github.com/bndw/wifi-card.git
