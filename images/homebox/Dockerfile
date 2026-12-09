@@ -21,7 +21,7 @@ FROM library/node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23f
 WORKDIR /app
 
 # renovate: datasource=npm depName=pnpm packageName=pnpm
-ENV PNPM_VERSION="12.26.0"
+ENV PNPM_VERSION="12.27.0"
 
 COPY --from=clone /app/homebox ./homebox
 
