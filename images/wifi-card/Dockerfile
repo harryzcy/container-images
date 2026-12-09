@@ -22,7 +22,7 @@ RUN git fetch --depth 1 origin "${VERSION}" && \
 
 FROM busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4 AS health
 
-FROM ghcr.io/nginx/nginx-unprivileged:1.31@sha256:f30fa1c708f5fda1e0b0c273494ba5d9112deb63b9986c100eb2eb5f9a44cfdc
+FROM ghcr.io/nginx/nginx-unprivileged:1.31@sha256:fee72000710242161c828f0386162e5fe62d9f199f48ca442eaa49e6844c03a3
 
 USER nginx
 
