@@ -1,8 +1,8 @@
 FROM --platform=$BUILDPLATFORM library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS clone
 
 # renovate: datasource=github-tags depName=temporal packageName=temporalio/temporal versioning=semver digest=commit
-ENV VERSION="v1.32.2"
-ENV COMMIT="6d085822273f4336796e6959c73ab1d14a23eb77"
+ENV VERSION="v1.32.3"
+ENV COMMIT="c8674d7ed1aca1ffa9836bfb66e39e9d35c7745f"
 
 WORKDIR /app
 
