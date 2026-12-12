@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # No upstream checksum file, so pin the asset digest; Renovate keeps it in sync.
 # renovate: datasource=github-release-attachments depName=resvg packageName=linebender/resvg versioning=semver digest=sha256
-ENV VERSION="v0.50.0"
-ENV SHA256="5d1c9ffd43c82fb802d92cef8100055c612cd3e248d5a787c20079293a456e21"
+ENV VERSION="v0.51.0"
+ENV SHA256="e2a3e1fd663fe4d1bb9569b8080dd86115194a47cdf3462c98bdcb2f1c453bb8"
 
 RUN echo "$VERSION" > /VERSION
 
