@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS clone
+FROM --platform=$BUILDPLATFORM library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS clone
 
 # renovate: datasource=github-tags depName=temporal packageName=temporalio/temporal versioning=semver digest=commit
 ENV VERSION="v1.32.3"
@@ -29,7 +29,7 @@ RUN cd temporal && \
   GOOS=$TARGETOS GOARCH=$TARGETARCH go build -tags disable_grpc_modules -trimpath -ldflags="-w -s" -o /go/bin/temporal-server ./cmd/server && \
   GOOS=$TARGETOS GOARCH=$TARGETARCH go build -tags disable_grpc_modules -trimpath -ldflags="-w -s" -o /go/bin/temporal-sql-tool ./cmd/tools/sql
 
-FROM library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS temporal
+FROM library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS temporal
 
 RUN apk add --no-cache ca-certificates tzdata && update-ca-certificates && \
   addgroup -g 65532 nonroot && adduser -u 65532 -G nonroot -S nonroot
