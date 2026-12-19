@@ -1,4 +1,4 @@
-FROM library/node:22.24.0-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27dafdc22ad534 AS build
+FROM library/node:22.24.0-trixie@sha256:8c4498b52295b9da90f3608e31335c4b1a352886594a3a7fd66d5119b35b7704 AS build
 
 # renovate: datasource=github-tags depName=excalidraw packageName=excalidraw/excalidraw versioning=semver digest=commit
 ENV VERSION="v0.18.1"
