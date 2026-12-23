@@ -1,4 +1,4 @@
-FROM library/rust:1.100.1-alpine3.24@sha256:32e43b6a08f287871bc66c9ef95d5e0f6cb5e0db05a6aad97f35c3fea831a0e7 AS builder
+FROM library/rust:1.100.1-alpine3.24@sha256:8dff9d92dbf2ec89a5f1dca2cc9f1e8fff245268023e8697a1c219c5c175f31d AS builder
 
 # renovate: datasource=github-tags depName=typst packageName=typst/typst versioning=semver digest=commit
 ENV VERSION="v0.15.1"
